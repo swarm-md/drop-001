@@ -49,12 +49,13 @@
   </div>
   <div class="stage" id="stage">
     <div class="ticks"></div>
-    <div class="object">
+    <div class="object" id="specimen">
       <img id="tee" class="tee" src="img/boxy-phosphor.png" alt="Oversized black tee. Phosphor Green code forms SWARM IT and a screaming face.">
       <img id="macro" class="macro" src="img/detail-phosphor.webp" alt="Enlarged TypeScript characters on the chest print" hidden>
       <div class="scan" aria-hidden="true"></div>
       <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
     </div>
+    <div class="reticle" id="reticle" aria-hidden="true"><span id="retTag">0500,0500</span></div>
     <div class="loupe" id="loupe" aria-hidden="true"></div>
   </div>
   <div class="viewbottom">
@@ -168,45 +169,104 @@ if(typeof console!=='undefined' && console.log){
   )
 }
 
-// Living algorithmic grid shimmer behind the garment (zero radial gradient)
+// Living algorithmic grid + interactive phosphor scanner behind the garment (zero radial gradient)
 const canvas=$('gridfx'),ctx=canvas.getContext('2d')
 const CELL=36,reducedMotion=matchMedia('(prefers-reduced-motion:reduce)').matches
-let cols=0,rows=0,cw=0,ch=0,pointer={x:-999,y:-999}
-let pulses=[]
+const HEX='0123456789ABCDEF'
+let cols=0,rows=0,cw=0,ch=0,pointer={x:-999,y:-999,in:false,gx:-1,gy:-1}
+let pulses=[],heat=new Float32Array(0),glyphs=[],lastFrame=0,lastBurst=0
+function cellCode(x,y){
+  const h=((x*73856093)^(y*19349663))>>>0
+  return HEX[(h>>4)&15]+HEX[h&15]
+}
 function resizeGrid(){
   const r=viewer.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2)
   cw=Math.max(1,Math.round(r.width));ch=Math.max(1,Math.round(r.height))
   canvas.width=cw*dpr;canvas.height=ch*dpr
   ctx.setTransform(dpr,0,0,dpr,0,0)
   cols=Math.ceil(cw/CELL)+1;rows=Math.ceil(ch/CELL)+1
+  heat=new Float32Array(cols*rows)
+  glyphs=Array.from({length:cols*rows},(_,i)=>cellCode(i%cols,Math.floor(i/cols)))
+}
+function addHeat(gx,gy,val){
+  if(gx<0||gy<0||gx>=cols||gy>=rows) return
+  const idx=gy*cols+gx
+  if(val>heat[idx]) heat[idx]=Math.min(1,val)
+}
+function stampPointer(gx,gy,prevGx,prevGy,t){
+  const steps=prevGx>=0?Math.max(1,Math.min(18,Math.max(Math.abs(gx-prevGx),Math.abs(gy-prevGy)))):1
+  for(let s=0;s<=steps;s++){
+    const ix=prevGx>=0?Math.round(prevGx+(gx-prevGx)*(s/steps)):gx
+    const iy=prevGy>=0?Math.round(prevGy+(gy-prevGy)*(s/steps)):gy
+    addHeat(ix,iy,1)
+    addHeat(ix+1,iy,.52);addHeat(ix-1,iy,.52);addHeat(ix,iy+1,.52);addHeat(ix,iy-1,.52)
+    addHeat(ix+1,iy+1,.26);addHeat(ix-1,iy-1,.26);addHeat(ix+1,iy-1,.26);addHeat(ix-1,iy+1,.26)
+  }
+  if(t-lastBurst>95 && (steps>=1 || prevGx<0)){
+    lastBurst=t
+    const horiz=Math.random()<0.5
+    const dir=Math.random()<0.5?1:-1
+    pulses.push({type:'streak',x:gx,y:gy,horiz,dir,len:3+Math.floor(Math.random()*5),t0:t,dur:520+Math.random()*380,peak:0.38})
+    if(pulses.length>42) pulses.shift()
+  }
+}
+function triggerBurst(gx,gy,t){
+  for(const [horiz,dir] of [[true,1],[true,-1],[false,1],[false,-1]]){
+    pulses.push({type:'streak',x:gx,y:gy,horiz,dir,len:5+Math.floor(Math.random()*4),t0:t,dur:580,peak:0.46})
+  }
+  addHeat(gx,gy,1)
+  for(let oy=-2;oy<=2;oy++) for(let ox=-2;ox<=2;ox++){
+    const d=Math.abs(ox)+Math.abs(oy)
+    if(d<=2) addHeat(gx+ox,gy+oy,1-d*0.3)
+  }
+  if(pulses.length>48) pulses.splice(0,pulses.length-48)
 }
 function spawnPulse(t){
   const kind=Math.random()
   const x=Math.floor(Math.random()*cols),y=Math.floor(Math.random()*rows)
   if(kind<0.55){
     const horiz=Math.random()<0.5
-    pulses.push({type:'streak',x,y,horiz,len:3+Math.floor(Math.random()*6),t0:t,dur:950+Math.random()*950,peak:0.22+Math.random()*0.15})
+    pulses.push({type:'streak',x,y,horiz,dir:1,len:3+Math.floor(Math.random()*6),t0:t,dur:950+Math.random()*950,peak:0.22+Math.random()*0.15})
   } else {
     pulses.push({type:'cluster',x,y,t0:t,dur:1150+Math.random()*1150,peak:0.20+Math.random()*0.14})
   }
-  if(pulses.length>30) pulses.shift()
+  if(pulses.length>42) pulses.shift()
 }
 function drawGrid(t){
+  const dt=lastFrame?Math.min(64,t-lastFrame):16
+  lastFrame=t
+  const decay=Math.exp(-dt*0.0038)
   ctx.clearRect(0,0,cw,ch)
   const sec=t*0.001
   const px=pointer.x/CELL,py=pointer.y/CELL
+  ctx.font='600 10px "Cascadia Mono","SFMono-Regular",Consolas,monospace'
+  ctx.textAlign='center';ctx.textBaseline='middle'
   for(let y=0;y<rows;y++){
     for(let x=0;x<cols;x++){
+      const idx=y*cols+x
+      let h=heat[idx]*decay
+      heat[idx]=h>0.01?h:0
       const w1=Math.sin(x*0.36-sec*1.15+y*0.22)
       const w2=Math.cos(x*0.19+y*0.41-sec*0.85)
       const w3=Math.sin((x-y)*0.27+sec*0.65)
       const v=(w1*w2+w3)*0.5
-      let a=v>0.26?(v-0.26)*0.15:0
-      const dx=x-px,dy=y-py,d2=dx*dx+dy*dy
-      if(d2<14) a+=Math.max(0,(1-d2/14)*0.16)
+      let a=v>0.26?(v-0.26)*0.14:0
+      if(pointer.in){
+        const dx=x-px,dy=y-py,d2=dx*dx+dy*dy
+        if(d2<18) a+=Math.max(0,(1-d2/18)*0.18)
+        if(x===pointer.gx || y===pointer.gy){
+          const dist=Math.abs(x-pointer.gx)+Math.abs(y-pointer.gy)
+          if(dist<9) a+=Math.max(0,(1-dist/9)*0.11)
+        }
+      }
+      a+=h*0.36
       if(a>0.008){
-        ctx.fillStyle='rgba(172,255,55,'+Math.min(0.30,a).toFixed(3)+')'
+        ctx.fillStyle='rgba(172,255,55,'+Math.min(0.46,a).toFixed(3)+')'
         ctx.fillRect(x*CELL+2,y*CELL+2,CELL-4,CELL-4)
+      }
+      if(h>0.24){
+        ctx.fillStyle='rgba(225,255,179,'+Math.min(0.82,(h-0.18)*0.95).toFixed(3)+')'
+        ctx.fillText(glyphs[idx],x*CELL+CELL*0.5,y*CELL+CELL*0.5+0.5)
       }
     }
   }
@@ -216,9 +276,9 @@ function drawGrid(t){
     const env=Math.sin(u*Math.PI)
     const a=p.peak*env
     if(p.type==='streak'){
-      const head=Math.floor(u*p.len)
+      const head=Math.floor(u*p.len),dir=p.dir||1
       for(let i=0;i<=head;i++){
-        const gx=p.horiz?p.x+i:p.x,gy=p.horiz?p.y:p.y+i
+        const gx=p.horiz?p.x+i*dir:p.x,gy=p.horiz?p.y:p.y+i*dir
         const trail=1-(head-i)/(p.len+1)
         ctx.fillStyle='rgba(172,255,55,'+(a*trail).toFixed(3)+')'
         ctx.fillRect(gx*CELL+2,gy*CELL+2,CELL-4,CELL-4)
@@ -236,6 +296,27 @@ function drawGrid(t){
   for(let x=0;x<=cols;x++){const lx=x*CELL+0.5;ctx.moveTo(lx,0);ctx.lineTo(lx,ch)}
   for(let y=0;y<=rows;y++){const ly=y*CELL+0.5;ctx.moveTo(0,ly);ctx.lineTo(cw,ly)}
   ctx.stroke()
+
+  // Crisp grid-snapped scanner crosshair + target reticle while hovering
+  if(pointer.in && pointer.gx>=0 && pointer.gy>=0){
+    const cx=pointer.gx*CELL,cy=pointer.gy*CELL
+    const midX=cx+CELL*0.5,midY=cy+CELL*0.5
+    ctx.strokeStyle='rgba(172,255,55,0.22)'
+    ctx.beginPath()
+    ctx.moveTo(midX+0.5,0);ctx.lineTo(midX+0.5,cy)
+    ctx.moveTo(midX+0.5,cy+CELL);ctx.lineTo(midX+0.5,ch)
+    ctx.moveTo(0,midY+0.5);ctx.lineTo(cx,midY+0.5)
+    ctx.moveTo(cx+CELL,midY+0.5);ctx.lineTo(cw,midY+0.5)
+    ctx.stroke()
+    const b=7
+    ctx.strokeStyle='rgba(172,255,55,0.88)'
+    ctx.beginPath()
+    ctx.moveTo(cx+1.5,cy+b);ctx.lineTo(cx+1.5,cy+1.5);ctx.lineTo(cx+b,cy+1.5)
+    ctx.moveTo(cx+CELL-b,cy+1.5);ctx.lineTo(cx+CELL-1.5,cy+1.5);ctx.lineTo(cx+CELL-1.5,cy+b)
+    ctx.moveTo(cx+1.5,cy+CELL-b);ctx.lineTo(cx+1.5,cy+CELL-1.5);ctx.lineTo(cx+b,cy+CELL-1.5)
+    ctx.moveTo(cx+CELL-b,cy+CELL-1.5);ctx.lineTo(cx+CELL-1.5,cy+CELL-1.5);ctx.lineTo(cx+CELL-1.5,cy+CELL-b)
+    ctx.stroke()
+  }
 }
 let lastSpawn=0
 function loopGrid(t){
@@ -247,18 +328,46 @@ resizeGrid()
 for(let i=0;i<12;i++) spawnPulse(performance.now()-i*85)
 if(reducedMotion) drawGrid(1200)
 else requestAnimationFrame(loopGrid)
-viewer.onpointermove=e=>{const r=viewer.getBoundingClientRect();pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top}
-viewer.onpointerleave=()=>{pointer.x=-999;pointer.y=-999}
+viewer.onpointermove=e=>{
+  const r=viewer.getBoundingClientRect()
+  const x=e.clientX-r.left,y=e.clientY-r.top
+  const gx=Math.floor(x/CELL),gy=Math.floor(y/CELL)
+  const prevGx=pointer.gx,prevGy=pointer.gy
+  pointer.x=x;pointer.y=y;pointer.in=true;pointer.gx=gx;pointer.gy=gy
+  viewer.classList.add('scanning')
+  if(!reducedMotion) stampPointer(gx,gy,prevGx,prevGy,performance.now())
+}
+viewer.onpointerdown=e=>{
+  if(e.target.closest('button')) return
+  const r=viewer.getBoundingClientRect()
+  const gx=Math.floor((e.clientX-r.left)/CELL),gy=Math.floor((e.clientY-r.top)/CELL)
+  if(!reducedMotion) triggerBurst(gx,gy,performance.now())
+}
+viewer.onpointerleave=()=>{
+  pointer.x=-999;pointer.y=-999;pointer.in=false;pointer.gx=-1;pointer.gy=-1
+  viewer.classList.remove('scanning')
+}
 
 const views={front:['tee','001_FRONT.PNG'],macro:['macro','001_MACRO.WEBP']}
-const lens=$('loupe')
-function track(x=.5,y=.5){
-  const object=document.querySelector('.object').getBoundingClientRect()
+const lens=$('loupe'),specimen=$('specimen'),reticle=$('reticle'),retTag=$('retTag')
+const isMobileTouch=matchMedia('(pointer:coarse)').matches||matchMedia('(hover:none)').matches
+function resetTilt(){specimen.style.transform=''}
+function track(x=.5,y=.5,active=false){
+  const object=specimen.getBoundingClientRect()
   const area=stage.getBoundingClientRect()
   const target=$(views[viewer.dataset.view][0]).getBoundingClientRect()
   const px=object.left+object.width*x,py=object.top+object.height*y
-  $('position').textContent='X '+String(Math.round(x*1000)).padStart(4,'0')+'  Y '+String(Math.round(y*1000)).padStart(4,'0')
-  if(!viewer.classList.contains('magnified')) return
+  const rx=String(Math.round(x*1000)).padStart(4,'0'),ry=String(Math.round(y*1000)).padStart(4,'0')
+  $('position').textContent='X '+rx+'  Y '+ry
+  if(!viewer.classList.contains('magnified')){
+    if(active && !reducedMotion && !isMobileTouch){
+      const tx=((0.5-y)*4.2).toFixed(2),ty=((x-0.5)*4.2).toFixed(2)
+      specimen.style.transform='perspective(1100px) rotateX('+tx+'deg) rotateY('+ty+'deg)'
+      reticle.style.transform='translate('+(px-area.left)+'px,'+(py-area.top)+'px)'
+      retTag.textContent=rx+','+ry
+    }
+    return
+  }
   const radius=lens.offsetWidth/2
   lens.style.left=Math.max(0,Math.min(area.width-2*radius,px-area.left-radius))+'px'
   lens.style.top=Math.max(0,Math.min(area.height-2*radius,py-area.top-radius))+'px'
@@ -269,6 +378,7 @@ function track(x=.5,y=.5){
   lens.style.backgroundPosition=(radius-(px-target.left-target.width/2+scale*ratio/2)*2.7)+'px '+(radius-(py-target.top-target.height/2+scale/2)*2.7)+'px'
 }
 function magnify(on){
+  if(on) resetTilt()
   viewer.classList.toggle('magnified',on)
   $('zoom').setAttribute('aria-pressed',String(on))
   $('plus').style.display=on?'none':''
@@ -276,10 +386,11 @@ function magnify(on){
   track()
 }
 stage.onpointermove=stage.onpointerdown=e=>{
-  const r=document.querySelector('.object').getBoundingClientRect()
+  const r=specimen.getBoundingClientRect()
   const clamp=x=>Math.min(.999,Math.max(0,x))
-  track(clamp((e.clientX-r.left)/r.width),clamp((e.clientY-r.top)/r.height))
+  track(clamp((e.clientX-r.left)/r.width),clamp((e.clientY-r.top)/r.height),true)
 }
+stage.onpointerleave=()=>resetTilt()
 $('zoom').onclick=()=>magnify(!viewer.classList.contains('magnified'))
 function showView(name){
   viewer.dataset.view=name
@@ -407,7 +518,7 @@ function updateMessage(){
 }
 function showStep(name){
   for(const id of ['initial','challenge','result']) $(id).hidden=id!==name
-  const focus={initial:'robot',challenge:'answer',result:'verdict'}
+  const focus={initial:'robot',challenge:isMobileTouch?'objective':'answer',result:'verdict'}
   modal.setAttribute('aria-labelledby',name==='initial'?'gateTitle':(name==='challenge'?'objective':'verdict'))
   if(modal.open) $(focus[name]).focus({preventScroll:true})
   modal.scrollTop=0
@@ -419,7 +530,7 @@ function startChallenge(){
   started=performance.now()
   startFlash()
   countdown()
-  $('answer').focus({preventScroll:true})
+  if(!isMobileTouch) $('answer').focus({preventScroll:true})
 }
 async function verifyWithApi(runId,gridStr,seq){
   if(!API_ORIGIN) return
