@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="swarm-api" content="https://swarm-md-api.swarm-md.workers.dev">
+<title>SWARM.md · Order status</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22' shape-rendering='crispEdges'><path fill='%23acff37' d='M3 0h2v2H3zM21 0h2v2h-2zM5 2h2v2H5zM19 2h2v2h-2zM7 4h12v2H7zM3 6h20v3H3zM3 9h3v3H3zM8 9h10v3H8zM20 9h3v3h-3zM0 12h26v3H0zM3 15h20v3H3zM4 18h1v4H4zM7 18h1v4H7zM18 18h1v4h-1zM21 18h1v4h-1z'/></svg>">
+<link rel="stylesheet" href="shop.css">
+</head>
+<body>
+<article class="receipt">
+  <p class="tag">SWARM.md // DROP 001</p>
+  <h1 id="heading">Order status</h1>
+  <p id="summary">Checking payment confirmation with Stripe...</p>
+  <div id="details" style="margin:20px 0;font-size:13px;color:var(--fg)" hidden></div>
+  <p style="margin:24px 0"><a id="contact"></a></p>
+  <a href="./" class="tag">Return to the drop</a>
+</article>
+<script>
+const api=(document.querySelector('meta[name="swarm-api"]')?.content||'').replace(/\/+$/,'')||location.origin
+const params=new URLSearchParams(location.search)
+const orderId=params.get('order'), token=params.get('token')
+const heading=document.getElementById('heading'), summary=document.getElementById('summary'), details=document.getElementById('details')
+
+fetch(api+'/api/store').then(r=>r.json()).then(({supportEmail})=>{
+  if(supportEmail){const a=document.getElementById('contact');a.textContent=supportEmail;a.href='mailto:'+supportEmail}
+}).catch(()=>{})
+
+async function poll(attempt=0){
+  if(!orderId || !token){
+    summary.textContent='Check your Stripe receipt for payment confirmation. We assign your shirt edition number once payment clears.'
+    return
+  }
+  try{
+    const res=await fetch(api+'/api/orders/'+encodeURIComponent(orderId)+'?token='+encodeURIComponent(token))
+    const data=await res.json()
+    if(!res.ok){
+      summary.textContent=data.error||'Order status unavailable. Check your Stripe receipt.'
+      return
+    }
+    if(data.status==='pending_payment'){
+      heading.textContent='Confirming payment...'
+      summary.textContent=data.message||'Waiting for Stripe webhook confirmation.'
+      if(attempt<10){setTimeout(()=>poll(attempt+1),2000)}
+      return
+    }
+    heading.textContent=data.status==='paid'?(data.test?'Order confirmed (Test Mode)':'Order confirmed'):'Order under review'
+    summary.textContent=data.message||''
+    const lines=[
+      ['Order', data.orderId],
+      ['Item', 'SWARM IT / 001 / '+data.size+' × '+data.qty],
+      ...(data.serials && data.serials.length ? [['Edition', data.serials.join(', ')]] : []),
+      ...(data.amountTotalUsd!==undefined ? [['Total', '$'+Number(data.amountTotalUsd).toFixed(2)+' '+(data.currency||'usd').toUpperCase()]] : []),
+      ...(data.email ? [['Receipt', data.email]] : []),
+      ...(data.tracking ? [['Tracking', (data.tracking.carrier?data.tracking.carrier+': ':'')+data.tracking.number]] : [['Tracking', 'Pending fulfillment']])
+    ]
+    details.replaceChildren(...lines.map(([k,v])=>{
+      const p=document.createElement('p');p.style.margin='6px 0'
+      const b=document.createElement('strong');b.style.color='var(--acid)';b.textContent=k+': '
+      p.append(b,document.createTextNode(String(v)))
+      return p
+    }))
+    details.hidden=false
+  }catch{
+    summary.textContent='Unable to reach order status API. Check your Stripe receipt.'
+  }
+}
+poll()
+</script>
+</body>
+</html>

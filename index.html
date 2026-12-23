@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SWARM.md / 001 — SWARM IT</title>
+<meta name="description" content="SWARM IT. One guy. 53 agents. Maximum capacity. Individually numbered, 280 GSM black boxy tee. $45 USD.">
+<meta property="og:title" content="SWARM.md / 001 — SWARM IT">
+<meta property="og:image" content="/img/boxy-phosphor.png">
+<meta name="theme-color" content="#080a08">
+<meta name="swarm-api" content="https://swarm-md-api.swarm-md.workers.dev">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22' shape-rendering='crispEdges'><path fill='%23acff37' d='M3 0h2v2H3zM21 0h2v2h-2zM5 2h2v2H5zM19 2h2v2h-2zM7 4h12v2H7zM3 6h20v3H3zM3 9h3v3H3zM8 9h10v3H8zM20 9h3v3h-3zM0 12h26v3H0zM3 15h20v3H3zM4 18h1v4H4zM7 18h1v4H7zM18 18h1v4h-1zM21 18h1v4h-1z'/></svg>">
+<link rel="alternate" type="application/json" title="SWARM IT product and ordering tools" href="/api/agent">
+<link href="shop.css" rel="stylesheet">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="bot" viewBox="0 0 26 22" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h2v2H3zM21 0h2v2h-2zM5 2h2v2H5zM19 2h2v2h-2zM7 4h12v2H7zM3 6h20v3H3zM3 9h3v3H3zM8 9h10v3H8zM20 9h3v3h-3zM0 12h26v3H0zM3 15h20v3H3zM4 18h1v4H4zM7 18h1v4H7zM18 18h1v4h-1zM21 18h1v4h-1z"/></symbol>
+</svg>
+<header>
+  <div class="brand"><svg aria-hidden="true"><use href="#bot"/></svg>SWARM<span>.md</span></div>
+  <div class="path">/ &nbsp; drops &nbsp; / &nbsp; <b>001</b></div>
+  <nav><button id="manifestBtn">{ } <span>JSON</span></button><button id="infoBtn">README<span>.md</span></button></nav>
+</header>
+<main>
+<section class="viewer" aria-label="Product scanner" data-view="front">
+  <canvas id="gridfx" class="gridfx" aria-hidden="true"></canvas>
+  <div class="viewtop"><span><i></i> <span id="filename">001_FRONT.PNG</span></span><span id="position">X 0500 &nbsp; Y 0500</span></div>
+  <div class="stage" id="stage">
+    <div class="ticks"></div>
+    <div class="object">
+      <img id="tee" class="tee" src="img/boxy-phosphor.png" alt="Oversized black tee. Phosphor Green code forms SWARM IT and a screaming face.">
+      <img id="macro" class="macro" src="img/detail-phosphor.webp" alt="Enlarged TypeScript characters on the chest print" hidden>
+      <div class="scan" aria-hidden="true"></div>
+      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+    </div>
+    <div class="loupe" id="loupe" aria-hidden="true"></div>
+  </div>
+  <div class="viewbottom">
+    <div class="modes" role="group" aria-label="Image view">
+      <button data-view="front" aria-pressed="true">01 Front</button>
+      <button data-view="macro" aria-pressed="false">02 Macro</button>
+    </div>
+    <button id="zoom" type="button" aria-label="Magnify the current view" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7M6 10h8"/><path id="plus" d="M10 6v8"/></svg>
+    </button>
+  </div>
+</section>
+
+<form id="order">
+  <div class="pretitle"><span>~/drops/001/<span class="prompt">shirt.ts</span></span><span class="barcode" aria-hidden="true"></span></div>
+  <h1 class="termtitle"><span class="caret" aria-hidden="true">&gt;</span> SWARM IT<span class="cursor big" aria-hidden="true"></span></h1>
+  <div class="comment">// One guy. 53 agents. Maximum capacity.</div>
+  <div class="config">
+    <div class="bracket"><span class="syntax">const</span> shirt = {</div>
+    <dl>
+      <dt>fit</dt><dd>"Oversized boxy tee"</dd>
+      <dt>fabric</dt><dd>"280 GSM black cotton"</dd>
+      <dt>ink</dt><dd class="phosphor">"Phosphor Green"</dd>
+      <dt>serial</dt><dd title="Your shirt receives its own number after payment">"Unique per shirt"</dd>
+    </dl>
+    <div class="bracket">}</div>
+  </div>
+  <div class="sizetop"><span id="sizeLabel">SIZE</span><button type="button" id="sizeBtn">Size chart &#8599;</button></div>
+  <div id="sizeList" role="radiogroup" aria-labelledby="sizeLabel"></div>
+  <div class="quantity">
+    <span id="qtyLabel">QTY</span>
+    <div class="stepper" role="group" aria-labelledby="qtyLabel">
+      <button type="button" id="less" aria-label="One fewer">&minus;</button><output id="qty">1</output><button type="button" id="more" aria-label="One more">+</button>
+    </div>
+    <div class="total"><small>USD</small> <output id="total" aria-live="polite">$45.00</output></div>
+  </div>
+  <button type="submit" class="primary" id="go" aria-label="Buy now" aria-haspopup="dialog"><span><b>&gt;_</b> buy_now()</span><span aria-hidden="true">↵</span></button>
+  <div class="status"><span><i></i> <span id="sum">SHIPPING + TAX AT CHECKOUT</span></span><button id="shipBtn" type="button">US + CA &#8599;</button></div>
+</form>
+</main>
+<footer><span>SWARM.md &nbsp; / &nbsp; 001</span><span id="foot" hidden><a id="mail"></a></span></footer>
+<dialog id="block" aria-labelledby="gateTitle">
+  <div class="titlebar"><span>⌗ &nbsp; REVERSE CAPTCHA</span><button type="button" data-close aria-label="Close verification">×</button></div>
+  <div class="inner">
+    <div id="initial">
+      <h2 id="gateTitle">Verify machine access</h2>
+      <button type="button" id="robot"><span class="box"></span>I AM A ROBOT<svg aria-hidden="true"><use href="#bot"/></svg></button>
+    </div>
+    <div id="challenge" hidden>
+      <div class="challengehead"><h2 id="objective" tabindex="-1">Sort lowest to highest</h2><span id="timer">10.00 s</span></div>
+      <p>Type cell positions 1–9 in ascending hex order (e.g. <code>928473156</code>) and press Enter.</p>
+      <div id="board" role="list" aria-label="Hexadecimal grid, cells 1 to 9"></div>
+      <div class="track"><div id="progress"></div></div>
+      <form id="captchaForm" class="solvebar" autocomplete="off" novalidate>
+        <input id="answer" name="sequence" type="text" inputmode="numeric" maxlength="9" autocomplete="off" spellcheck="false" placeholder="e.g. 928473156" aria-label="Cell positions 1 to 9 in ascending hex order">
+        <button type="submit" id="submitAnswer">Verify ↵</button>
+      </form>
+    </div>
+    <div id="result" hidden>
+      <div class="challengehead"><h2 id="verdict" tabindex="-1"></h2><button type="button" id="retry">Retry ↺</button></div>
+      <p id="score"></p>
+      <div class="boundary"><span id="selection"></span><span id="subtotal"></span></div>
+      <div class="say" id="request" role="group" aria-label="Agent request" tabindex="0"></div>
+      <button type="button" class="primary" id="copy">Copy request <span>⧉</span></button>
+      <p id="status" role="status"></p>
+    </div>
+  </div>
+</dialog>
+<dialog id="info" aria-labelledby="infoTitle">
+  <div class="titlebar"><span id="infoTitle">README.md</span><button data-close aria-label="Close information">×</button></div>
+  <div class="inner">
+    <section id="specs"><h2>Drop 001</h2>
+      <p>280 GSM, 100% combed cotton. Boxy fit, dropped shoulders. Each numbered shirt has a code portrait on a 15 × 20 inch print canvas.</p>
+      <p>The print is typeset from <code>src/shirt.ts</code>. Switch to Macro to read it.</p></section>
+    <section id="sizes"><h2>Size chart</h2><table><thead><tr><th>Size</th><th>Width</th><th>Length</th></tr></thead><tbody id="chart"></tbody></table><p>Inches, laid flat. Width is measured pit to pit. Allow up to one inch of variation.</p></section>
+    <section id="shipping"><h2>Shipping &amp; returns</h2><p>US and Canada. Review shipping and tax on Stripe before paying.</p><p>All sales are final on numbered editions. Check the size chart before ordering; contact support for order issues.</p></section>
+    <section id="manifest"><pre id="json"></pre><a href="/api/agent" id="apiLink">Open product JSON ↗</a></section>
+  </div>
+</dialog>
+<script>
+const PRICE=4500,MAX=5
+const SIZES=[['XS','20.9','26.0'],['S','22.0','27.2'],['M','23.2','28.3'],['L','24.0','29.5'],['XL','24.8','30.7'],['2XL','26.4','31.9']]
+const $=id=>document.getElementById(id),form=$('order'),usd=c=>'$'+(c/100).toFixed(2)
+const modal=$('block'),viewer=document.querySelector('.viewer'),stage=$('stage')
+const API_ORIGIN=(document.querySelector('meta[name="swarm-api"]')?.content||'').replace(/\/+$/,'')||(/^https?:$/.test(location.protocol)?location.origin:'')
+let qty=1,storeOpen=false,testMode=false
+
+// Living algorithmic grid shimmer behind the garment (zero radial gradient)
+const canvas=$('gridfx'),ctx=canvas.getContext('2d')
+const CELL=36,reducedMotion=matchMedia('(prefers-reduced-motion:reduce)').matches
+let cols=0,rows=0,cw=0,ch=0,pointer={x:-999,y:-999}
+let pulses=[]
+function resizeGrid(){
+  const r=viewer.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2)
+  cw=Math.max(1,Math.round(r.width));ch=Math.max(1,Math.round(r.height))
+  canvas.width=cw*dpr;canvas.height=ch*dpr
+  ctx.setTransform(dpr,0,0,dpr,0,0)
+  cols=Math.ceil(cw/CELL)+1;rows=Math.ceil(ch/CELL)+1
+}
+function spawnPulse(t){
+  const kind=Math.random()
+  const x=Math.floor(Math.random()*cols),y=Math.floor(Math.random()*rows)
+  if(kind<0.55){
+    // Horizontal or vertical telemetry streak
+    const horiz=Math.random()<0.5
+    pulses.push({type:'streak',x,y,horiz,len:3+Math.floor(Math.random()*5),t0:t,dur:900+Math.random()*900,peak:0.20+Math.random()*0.14})
+  } else {
+    // 2x2 or diamond shimmer cluster
+    pulses.push({type:'cluster',x,y,t0:t,dur:1100+Math.random()*1100,peak:0.18+Math.random()*0.14})
+  }
+  if(pulses.length>26) pulses.shift()
+}
+function drawGrid(t){
+  ctx.clearRect(0,0,cw,ch)
+  // Subtle interference waves across squares
+  const sec=t*0.001
+  const px=pointer.x/CELL,py=pointer.y/CELL
+  for(let y=0;y<rows;y++){
+    for(let x=0;x<cols;x++){
+      const w1=Math.sin(x*0.36-sec*1.15+y*0.22)
+      const w2=Math.cos(x*0.19+y*0.41-sec*0.85)
+      const w3=Math.sin((x-y)*0.27+sec*0.65)
+      const v=(w1*w2+w3)*0.5
+      let a=v>0.28?(v-0.28)*0.13:0
+      const dx=x-px,dy=y-py,d2=dx*dx+dy*dy
+      if(d2<14) a+=Math.max(0,(1-d2/14)*0.14)
+      if(a>0.008){
+        ctx.fillStyle='rgba(172,255,55,'+Math.min(0.28,a).toFixed(3)+')'
+        ctx.fillRect(x*CELL+2,y*CELL+2,CELL-4,CELL-4)
+      }
+    }
+  }
+  // Crisp algorithmic packet pulses
+  pulses=pulses.filter(p=>t-p.t0<p.dur)
+  for(const p of pulses){
+    const u=(t-p.t0)/p.dur
+    const env=Math.sin(u*Math.PI)
+    const a=p.peak*env
+    if(p.type==='streak'){
+      const head=Math.floor(u*p.len)
+      for(let i=0;i<=head;i++){
+        const gx=p.horiz?p.x+i:p.x,gy=p.horiz?p.y:p.y+i
+        const trail=1-(head-i)/(p.len+1)
+        ctx.fillStyle='rgba(172,255,55,'+(a*trail).toFixed(3)+')'
+        ctx.fillRect(gx*CELL+2,gy*CELL+2,CELL-4,CELL-4)
+      }
+    } else {
+      for(const [ox,oy,w] of [[0,0,1],[1,0,.6],[-1,0,.6],[0,1,.6],[0,-1,.6]]){
+        ctx.fillStyle='rgba(172,255,55,'+(a*w).toFixed(3)+')'
+        ctx.fillRect((p.x+ox)*CELL+2,(p.y+oy)*CELL+2,CELL-4,CELL-4)
+      }
+    }
+  }
+  // Subtle structural 36px hairline grid
+  ctx.strokeStyle='rgba(159,246,81,0.065)'
+  ctx.lineWidth=1
+  ctx.beginPath()
+  for(let x=0;x<=cols;x++){const lx=x*CELL+0.5;ctx.moveTo(lx,0);ctx.lineTo(lx,ch)}
+  for(let y=0;y<=rows;y++){const ly=y*CELL+0.5;ctx.moveTo(0,ly);ctx.lineTo(cw,ly)}
+  ctx.stroke()
+}
+let lastSpawn=0
+function loopGrid(t){
+  if(t-lastSpawn>220){spawnPulse(t);lastSpawn=t}
+  drawGrid(t)
+  if(!reducedMotion) requestAnimationFrame(loopGrid)
+}
+resizeGrid()
+for(let i=0;i<10;i++) spawnPulse(performance.now()-i*90)
+if(reducedMotion) drawGrid(1200)
+else requestAnimationFrame(loopGrid)
+viewer.onpointermove=e=>{const r=viewer.getBoundingClientRect();pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top}
+viewer.onpointerleave=()=>{pointer.x=-999;pointer.y=-999}
+
+const views={front:['tee','001_FRONT.PNG'],macro:['macro','001_MACRO.WEBP']}
+const lens=$('loupe')
+function track(x=.5,y=.5){
+  const object=document.querySelector('.object').getBoundingClientRect()
+  const area=stage.getBoundingClientRect()
+  const target=$(views[viewer.dataset.view][0]).getBoundingClientRect()
+  const px=object.left+object.width*x,py=object.top+object.height*y
+  $('position').textContent='X '+String(Math.round(x*1000)).padStart(4,'0')+'  Y '+String(Math.round(y*1000)).padStart(4,'0')
+  if(!viewer.classList.contains('magnified')) return
+  const radius=lens.offsetWidth/2
+  lens.style.left=Math.max(0,Math.min(area.width-2*radius,px-area.left-radius))+'px'
+  lens.style.top=Math.max(0,Math.min(area.height-2*radius,py-area.top-radius))+'px'
+  const image=$(views[viewer.dataset.view][0])
+  const ratio=image.naturalWidth/image.naturalHeight||1
+  const scale=(viewer.dataset.view==='macro'?Math.max:Math.min)(target.width/ratio,target.height)
+  lens.style.backgroundSize=scale*ratio*2.7+'px '+scale*2.7+'px'
+  lens.style.backgroundPosition=(radius-(px-target.left-target.width/2+scale*ratio/2)*2.7)+'px '+(radius-(py-target.top-target.height/2+scale/2)*2.7)+'px'
+}
+function magnify(on){
+  viewer.classList.toggle('magnified',on)
+  $('zoom').setAttribute('aria-pressed',String(on))
+  $('plus').style.display=on?'none':''
+  lens.style.backgroundImage=on?'url("'+$(views[viewer.dataset.view][0]).getAttribute('src')+'")':'none'
+  track()
+}
+stage.onpointermove=stage.onpointerdown=e=>{
+  const r=document.querySelector('.object').getBoundingClientRect()
+  const clamp=x=>Math.min(.999,Math.max(0,x))
+  track(clamp((e.clientX-r.left)/r.width),clamp((e.clientY-r.top)/r.height))
+}
+$('zoom').onclick=()=>magnify(!viewer.classList.contains('magnified'))
+function showView(name){
+  viewer.dataset.view=name
+  for(const [view,[id]] of Object.entries(views)) $(id).hidden=view!==name
+  document.querySelectorAll('button[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)))
+  $('filename').textContent=views[name][1]
+  magnify(false)
+  viewer.classList.remove('sweeping')
+  void viewer.offsetWidth
+  viewer.classList.add('sweeping')
+}
+document.querySelectorAll('button[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view))
+showView('front')
+window.addEventListener('resize',()=>{resizeGrid();track()})
+$('sizeList').innerHTML=SIZES.map(([s])=>'<label><input type="radio" name="size" value="'+s+'"'+(s==='L'?' checked':'')+'>'+s+'</label>').join('')
+$('chart').innerHTML=SIZES.map(r=>'<tr><td>'+r.join('</td><td>')+'</td></tr>').join('')
+const size=()=>form.elements.namedItem('size').value
+function update(){
+  $('qty').textContent=qty;$('less').disabled=qty===1;$('more').disabled=qty===MAX
+  $('total').textContent=usd(PRICE*qty)
+  $('sum').textContent=testMode?'STRIPE TEST MODE':'SHIPPING + TAX AT CHECKOUT'
+}
+$('less').onclick=()=>{qty=Math.max(1,qty-1);update()}
+$('more').onclick=()=>{qty=Math.min(MAX,qty+1);update()}
+form.onchange=update
+for(const [btn,sections,title] of [
+  ['infoBtn',['specs','sizes','shipping'],'README.md'],['sizeBtn',['sizes'],'SIZE_GUIDE'],
+  ['shipBtn',['shipping'],'DELIVERY'],['manifestBtn',['manifest'],'001.json']
+]){
+  $(btn).onclick=()=>{
+    for(const node of $('info').querySelectorAll('section')) node.hidden=!sections.includes(node.id)
+    $('infoTitle').textContent=title
+    $('json').textContent=JSON.stringify({drop:'001',name:'SWARM IT',color:'black',ink:'phosphor',gsm:280,serial:'per_unit',size:size(),qty,unitUsd:45,subtotalUsd:45*qty,open:storeOpen},null,2)
+    $('apiLink').hidden=!API_ORIGIN
+    $('apiLink').href=API_ORIGIN+'/api/agent?size='+size()+'&qty='+qty
+    $('info').showModal()
+    $('info').scrollTop=0
+  }
+}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close())
+document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{
+  const b=d.getBoundingClientRect()
+  if(e.target===d && (e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)) d.close()
+})
+
+const LIMIT=10000
+let grid=[],expected='',started=null,frame=0,flashTimer=0,attemptId=0
+function stopFlash(){
+  clearInterval(flashTimer);flashTimer=0
+  $('board').classList.remove('running')
+  $('board').querySelectorAll('.tile').forEach(t=>t.classList.remove('flash','dim'))
+}
+function startFlash(){
+  stopFlash()
+  if(reducedMotion) return
+  $('board').classList.add('running')
+  const pulse=()=>{
+    const tiles=[...$('board').querySelectorAll('.tile')]
+    tiles.forEach(t=>t.classList.remove('flash','dim'))
+    for(let i=0;i<3;i++) tiles[Math.floor(Math.random()*tiles.length)]?.classList.add('flash')
+    for(let i=0;i<2;i++){
+      const t=tiles[Math.floor(Math.random()*tiles.length)]
+      if(t && !t.classList.contains('flash')) t.classList.add('dim')
+    }
+  }
+  pulse()
+  flashTimer=setInterval(pulse,115)
+}
+function resetTimer(){
+  cancelAnimationFrame(frame);frame=0
+  stopFlash()
+  started=null
+  $('timer').textContent='10.00 s'
+  $('timer').classList.remove('urgent')
+  $('progress').style.transform='scaleX(1)'
+  $('progress').classList.remove('urgent')
+  $('answer').value=''
+}
+function sortedSequence(cells){
+  return cells.slice().sort().map(v=>cells.indexOf(v)+1).join('')
+}
+function prepareGrid(){
+  resetTimer()
+  const set=new Set()
+  while(set.size<9) set.add(crypto.getRandomValues(new Uint8Array(1))[0].toString(16).padStart(2,'0').toUpperCase())
+  grid=[...set];expected=sortedSequence(grid)
+  $('board').replaceChildren(...grid.map((hex,i)=>{
+    const pos=i+1
+    const tile=document.createElement('div')
+    tile.className='tile'
+    tile.setAttribute('role','listitem')
+    tile.dataset.pos=String(pos)
+    tile.dataset.hex=hex
+    tile.setAttribute('aria-label','Cell '+pos+': '+hex)
+    const num=document.createElement('span')
+    num.className='pos';num.textContent=String(pos)
+    const val=document.createElement('span')
+    val.className='hex';val.textContent=hex
+    tile.append(num,val)
+    return tile
+  }))
+  updateMessage()
+}
+function getSourceParam(){
+  const campaign=new URLSearchParams(location.search).get('src')
+  return ['x-reveal','x-demo','x-detail','github'].includes(campaign)?'&src='+campaign:''
+}
+function updateMessage(){
+  const path='/api/agent?size='+size()+'&qty='+qty+'&grid='+grid.join('')+getSourceParam()
+  const link=API_ORIGIN+path
+  const item=qty===1?'this shirt':qty+' of these shirts'
+  $('selection').textContent='001 / '+size()+' × '+qty
+  $('subtotal').textContent=usd(PRICE*qty)+' USD'
+  const message='Buy me '+item+' in '+size()+' at $45 USD each. Send me the Stripe link. I will pay.'
+  $('request').textContent=message+' '+link
+  $('copy').textContent='Copy request ⧉'
+  $('status').textContent=testMode?'Stripe test mode.':''
+}
+function showStep(name){
+  for(const id of ['initial','challenge','result']) $(id).hidden=id!==name
+  const focus={initial:'robot',challenge:'answer',result:'verdict'}
+  modal.setAttribute('aria-labelledby',name==='initial'?'gateTitle':(name==='challenge'?'objective':'verdict'))
+  if(modal.open) $(focus[name]).focus({preventScroll:true})
+  modal.scrollTop=0
+}
+function startChallenge(){
+  attemptId++
+  prepareGrid()
+  showStep('challenge')
+  started=performance.now()
+  startFlash()
+  countdown()
+  $('answer').focus({preventScroll:true})
+}
+async function verifyWithApi(runId,gridStr,seq){
+  if(!API_ORIGIN) return
+  $('status').textContent='Verifying with API...'
+  try{
+    const offerRes=await fetch(API_ORIGIN+'/api/agent?size='+size()+'&qty='+qty+'&grid='+gridStr+getSourceParam())
+    const offer=await offerRes.json()
+    if(runId!==attemptId) return
+    if(!offerRes.ok || !offer.arguments){
+      $('status').textContent=offer.error||'API verification unavailable.'
+      return
+    }
+    const verifyRes=await fetch(API_ORIGIN+'/api/verify',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({...offer.arguments,sequence:seq})
+    })
+    const result=await verifyRes.json()
+    if(runId!==attemptId) return
+    if(verifyRes.ok && result.checkoutToken){
+      $('status').textContent=result.open
+        ? 'Checkout token issued (10 min TTL): '+result.checkoutToken+' · POST /api/session with shipping address for Stripe Checkout.'
+        : 'Token issued (10 min TTL). Sales are closed (rehearsal only). No payment link or order was created.'
+    } else {
+      $('status').textContent=result.error||'API verification unavailable.'
+    }
+  }catch{
+    if(runId===attemptId) $('status').textContent='Visual check passed. API unreachable.'
+  }
+}
+function finish(reason,elapsedMs,submitted='',matches=0){
+  cancelAnimationFrame(frame);frame=0
+  stopFlash()
+  const runId=attemptId
+  const passed=reason==='passed'
+  $('verdict').textContent=passed?'200 / MACHINE VERIFIED':'403 / HUMAN DETECTED'
+  $('verdict').classList.toggle('passed',passed)
+  $('score').textContent=passed
+    ? '9/9 in '+elapsedMs+' ms · sequence '+submitted+' verified.'
+    : (reason==='time'?'10.00 s elapsed. Humans can’t buy this — send your AI agent.':matches+'/9 · wrong order. Humans can’t buy this — send your AI agent.')
+  updateMessage()
+  showStep('result')
+  if(passed) verifyWithApi(runId,grid.join(''),submitted)
+}
+function countdown(){
+  const left=LIMIT-(performance.now()-started)
+  if(left<=0){finish('time',LIMIT);return}
+  $('timer').textContent=(left/1000).toFixed(2)+' s'
+  $('progress').style.transform='scaleX('+(left/LIMIT)+')'
+  const urgent=left<3000
+  $('timer').classList.toggle('urgent',urgent)
+  $('progress').classList.toggle('urgent',urgent)
+  frame=requestAnimationFrame(countdown)
+}
+$('captchaForm').onsubmit=e=>{
+  e.preventDefault()
+  if(!modal.open||$('challenge').hidden||started===null) return
+  const elapsed=Math.round(performance.now()-started)
+  if(elapsed>=LIMIT) return finish('time',elapsed)
+  const raw=$('answer').value.replace(/\s+/g,'')
+  if(raw===expected) return finish('passed',elapsed,raw,9)
+  let matches=0
+  for(let i=0;i<9;i++) if(raw[i]===expected[i]) matches++
+  finish('wrong',elapsed,raw,matches)
+}
+$('robot').onclick=()=>startChallenge()
+$('retry').onclick=()=>startChallenge()
+modal.onclose=()=>{attemptId++;resetTimer()}
+form.onsubmit=e=>{
+  e.preventDefault()
+  prepareGrid();showStep('initial')
+  modal.showModal()
+  modal.scrollTop=0
+  $('robot').focus()
+}
+$('copy').onclick=async()=>{
+  const message=$('request').textContent
+  try{
+    await navigator.clipboard.writeText(message)
+    if(message===$('request').textContent) $('copy').textContent='Copied ⧉'
+  }catch{
+    const range=document.createRange()
+    range.selectNodeContents($('request'))
+    const selection=getSelection()
+    selection.removeAllRanges()
+    selection.addRange(range)
+    $('copy').textContent='Selected'
+  }
+}
+update()
+if(API_ORIGIN) fetch(API_ORIGIN+'/api/store').then(r=>r.json()).then(s=>{
+  storeOpen=s.open===true;testMode=s.test===true
+  if(s.inventory && typeof s.inventory==='object'){
+    let selectedDisabled=false
+    for(const input of form.querySelectorAll('input[name="size"]')){
+      const rem=Number(s.inventory[input.value]??0)
+      input.disabled=rem<=0
+      input.parentElement.title=rem>0?rem+' left in edition':'Sold out'
+      if(input.checked && input.disabled) selectedDisabled=true
+    }
+    if(selectedDisabled){
+      const firstAvail=form.querySelector('input[name="size"]:not(:disabled)')
+      if(firstAvail) firstAvail.checked=true
+    }
+  }
+  update()
+  if(modal.open) updateMessage()
+  if(s.supportEmail){$('mail').textContent=s.supportEmail;$('mail').href='mailto:'+s.supportEmail;$('foot').hidden=false}
+}).catch(()=>{})
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# SWARM.md — Drop 001 (SWARM IT)
+
+> One guy. 53 agents. Maximum capacity.
+> Numbered edition, 280 GSM black oversized boxy tee, Phosphor Green actual-code print ($45 USD). Max 5 per order.
+
+## Agent Ordering Flow
+
+API Origin: `https://swarm-md-api.swarm-md.workers.dev`
+
+1. **Inspect drop & live inventory:**
+   - `GET https://swarm-md-api.swarm-md.workers.dev/api/agent` — product manifest, live per-size inventory, pricing, endpoints.
+2. **Request Reverse CAPTCHA challenge (bound to size & qty):**
+   - `GET https://swarm-md-api.swarm-md.workers.dev/api/agent?size=XL&qty=1&grid=<18-hex-chars>` — signed 9-byte hex grid challenge (120s TTL).
+3. **Pass CAPTCHA -> receive single-use 10-minute checkout token:**
+   - `POST https://swarm-md-api.swarm-md.workers.dev/api/verify` (`application/json`) — submit `{ ticket, size, qty, source, grid, sequence }` (where `sequence` is the 1-based original cell positions sorted ascending by hex value).
+   - Returns `{ checkoutToken, orderId, expiresAt, ttlSeconds: 600, remaining }`. Inventory is **not** decremented yet.
+4. **Create Stripe Checkout session (human payment step):**
+   - `POST https://swarm-md-api.swarm-md.workers.dev/api/session` (`application/json`) — submit `{ checkoutToken, shipping: { name, line1, line2?, city, state, postal_code, country: "US"|"CA" }, email? }`. Omit `email` unless the buyer provided their real email so Stripe Checkout lets them enter it for payment receipts.
+   - Token is strictly single-use. Returns `{ checkoutUrl, orderId, orderStatusUrl }` for Stripe Checkout (supports Cards, Link, Apple Pay, Google Pay, plus optional future-drop email opt-in).
+   - **Never ask the buyer for card details or pay on their behalf.** Return the `https://checkout.stripe.com/c/pay/...` link for the human to review and pay.
+5. **Confirm order & numbered edition serial:**
+   - Inventory decrements and numbered edition serial(s) (`#001`, `#002`, ...) are assigned **only** after Stripe confirms payment via webhook.
+   - Poll `GET <orderStatusUrl>` (`GET /api/orders/:orderId?token=...`) for confirmation, serial number(s), and shipping tracking once fulfilled.
+
+## MCP Endpoint
+- `POST https://swarm-md-api.swarm-md.workers.dev/api/mcp`
+- Tools: `inspect_drop`, `inspect_selection`, `verify_captcha`, `create_checkout_session`, `get_order_status`, `prepare_checkout`, `start_swarm_checkout`, `claim_checkout`.
