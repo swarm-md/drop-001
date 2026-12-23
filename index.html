@@ -66,6 +66,9 @@
     <div class="vright">
       <span class="spec-dim hide-sm">280 GSM · 15×20"</span>
       <span class="spec-dim zoom-hint">HOLD TO ZOOM</span>
+      <button id="zoom" class="zoom-btn" type="button" aria-label="Magnify the current view" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7M6 10h8"/><path id="plus" d="M10 6v8"/></svg>
+      </button>
     </div>
   </div>
 </section>
@@ -378,6 +381,8 @@ function track(x=.5,y=.5,active=false){
 function magnify(on,ev){
   if(on) resetTilt()
   viewer.classList.toggle('magnified',on)
+  $('zoom').setAttribute('aria-pressed',String(on))
+  $('plus').style.display=on?'none':''
   lens.style.backgroundImage=on?'url("'+$(views[viewer.dataset.view][0]).getAttribute('src')+'")':'none'
   if(ev){
     const r=specimen.getBoundingClientRect()
@@ -387,47 +392,41 @@ function magnify(on,ev){
     track()
   }
 }
-let holdTimer=0,holdStart=null,activePointer=null
+let activePointer=null
 function endHold(){
-  clearTimeout(holdTimer);holdTimer=0;holdStart=null
   if(activePointer!==null){
     try{stage.releasePointerCapture(activePointer)}catch{}
     activePointer=null
+    if(viewer.classList.contains('magnified')) magnify(false)
   }
-  if(viewer.classList.contains('magnified')) magnify(false)
 }
 stage.onpointerdown=e=>{
-  if(e.pointerType==='mouse' && e.button!==0) return
   if(e.pointerType==='touch'){
-    clearTimeout(holdTimer)
-    holdStart={x:e.clientX,y:e.clientY,id:e.pointerId}
-    holdTimer=setTimeout(()=>{
-      holdTimer=0
-      activePointer=e.pointerId
-      try{stage.setPointerCapture(e.pointerId)}catch{}
-      magnify(true,{clientX:holdStart.x,clientY:holdStart.y})
-    },140)
-  } else {
-    e.preventDefault()
-    activePointer=e.pointerId
-    try{stage.setPointerCapture(e.pointerId)}catch{}
-    magnify(true,e)
+    if(viewer.classList.contains('magnified')){
+      const r=specimen.getBoundingClientRect()
+      const clamp=v=>Math.min(.999,Math.max(0,v))
+      track(clamp((e.clientX-r.left)/r.width),clamp((e.clientY-r.top)/r.height),true)
+    }
+    return
   }
+  if(e.pointerType==='mouse' && e.button!==0) return
+  e.preventDefault()
+  activePointer=e.pointerId
+  try{stage.setPointerCapture(e.pointerId)}catch{}
+  magnify(true,e)
 }
 stage.onpointermove=e=>{
-  if(holdTimer && holdStart){
-    if(Math.hypot(e.clientX-holdStart.x,e.clientY-holdStart.y)>10){clearTimeout(holdTimer);holdTimer=0;holdStart=null}
-    else {holdStart.x=e.clientX;holdStart.y=e.clientY}
-  }
+  if(e.pointerType==='touch' && !viewer.classList.contains('magnified')) return
   const r=specimen.getBoundingClientRect()
   const clamp=x=>Math.min(.999,Math.max(0,x))
   track(clamp((e.clientX-r.left)/r.width),clamp((e.clientY-r.top)/r.height),true)
 }
 stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=()=>endHold()
 stage.addEventListener('touchmove',e=>{if(viewer.classList.contains('magnified')) e.preventDefault()},{passive:false})
-stage.addEventListener('contextmenu',e=>e.preventDefault())
+stage.addEventListener('contextmenu',e=>{if(activePointer!==null || viewer.classList.contains('magnified')) e.preventDefault()})
 window.addEventListener('blur',endHold)
 stage.onpointerleave=()=>{if(!viewer.classList.contains('magnified')) resetTilt()}
+$('zoom').onclick=()=>magnify(!viewer.classList.contains('magnified'))
 function showView(name){
   viewer.dataset.view=name
   for(const [view,[id]] of Object.entries(views)) $(id).hidden=view!==name

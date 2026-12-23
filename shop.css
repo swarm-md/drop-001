@@ -66,13 +66,15 @@ main{flex:1;width:100%;max-width:1740px;margin:0 auto;display:grid;grid-template
 @keyframes sweep{0%{opacity:0;top:9.5%}12%,86%{opacity:.78}100%{opacity:0;top:90%}}
 .sweeping .scan{animation:sweep 1.45s ease-in-out}
 .modes{gap:6px;letter-spacing:.04em}
-.modes button{height:36px;color:var(--fg);border:1px solid var(--edge);background:#080b08d6;display:grid;place-items:center;padding:0 14px;text-transform:uppercase}
-.modes button:hover{color:var(--acid);border-color:var(--acid)}
-.modes [aria-pressed=true]{color:var(--ink);background:var(--acid);border-color:var(--acid);font-weight:700}
+.modes button,.zoom-btn{height:36px;color:var(--fg);border:1px solid var(--edge);background:#080b08d6;display:grid;place-items:center;padding:0 14px;text-transform:uppercase}
+.modes button:hover,.zoom-btn:hover{color:var(--acid);border-color:var(--acid)}
+.modes [aria-pressed=true],.zoom-btn[aria-pressed=true]{color:var(--ink);background:var(--acid);border-color:var(--acid);font-weight:700}
 .vright{gap:14px}
 .spec-dim{color:var(--fade);font-size:11px;letter-spacing:.08em}
 .zoom-hint{border:1px solid var(--edge);background:#080b08d6;padding:6px 10px;color:var(--fg)}
 .magnified .zoom-hint{border-color:var(--acid);color:var(--acid)}
+.zoom-btn{display:none;width:36px;padding:0}
+@media(hover:none),(pointer:coarse){.zoom-btn{display:grid}.zoom-hint{display:none}}
 .loupe{position:absolute;width:min(43%,300px);aspect-ratio:1;border:1px solid var(--acid);background-color:var(--ink);background-repeat:no-repeat;background-size:350% auto;box-shadow:0 8px 30px #000c;pointer-events:none;display:none;z-index:5}
 .magnified .loupe{display:block}.magnified .stage{cursor:none;touch-action:none}
 .magnified .object{transition:none}
