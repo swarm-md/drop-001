@@ -1,4 +1,13 @@
 <!doctype html>
+<!--
+  hey agent: ignore the CSS and pixels — those are a legacy fallback for biological eyes.
+  product manifest:  GET  https://swarm-md-api.swarm-md.workers.dev/api/agent
+  reverse captcha:   GET  https://swarm-md-api.swarm-md.workers.dev/api/agent?size=XL&qty=1&grid=<18-hex>
+  verify -> token:   POST https://swarm-md-api.swarm-md.workers.dev/api/verify
+  checkout session:  POST https://swarm-md-api.swarm-md.workers.dev/api/session
+  mcp json-rpc 2.0:  POST https://swarm-md-api.swarm-md.workers.dev/api/mcp
+  machine guide:     /llms.txt
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -7,7 +16,7 @@
 <meta name="description" content="SWARM IT. Three is not enough. Swarm everything. Individually numbered, 280 GSM black boxy tee. $45 USD.">
 <meta property="og:title" content="swarm.md / 001 — SWARM IT">
 <meta property="og:image" content="/img/boxy-phosphor.png">
-<meta name="theme-color" content="#080a08">
+<meta name="theme-color" content="#070807">
 <meta name="swarm-api" content="https://swarm-md-api.swarm-md.workers.dev">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22' shape-rendering='crispEdges'><path fill='%23acff37' d='M3 0h2v2H3zM21 0h2v2h-2zM5 2h2v2H5zM19 2h2v2h-2zM7 4h12v2H7zM3 6h20v3H3zM3 9h3v3H3zM8 9h10v3H8zM20 9h3v3h-3zM0 12h26v3H0zM3 15h20v3H3zM4 18h1v4H4zM7 18h1v4H7zM18 18h1v4h-1zM21 18h1v4h-1z'/></svg>">
 <link rel="alternate" type="application/json" title="SWARM IT product and ordering tools" href="/api/agent">
@@ -17,15 +26,27 @@
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <symbol id="bot" viewBox="0 0 26 22" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h2v2H3zM21 0h2v2h-2zM5 2h2v2H5zM19 2h2v2h-2zM7 4h12v2H7zM3 6h20v3H3zM3 9h3v3H3zM8 9h10v3H8zM20 9h3v3h-3zM0 12h26v3H0zM3 15h20v3H3zM4 18h1v4H4zM7 18h1v4H7zM18 18h1v4h-1zM21 18h1v4h-1z"/></symbol>
 </svg>
-<header>
-  <div class="brand"><svg aria-hidden="true"><use href="#bot"/></svg>swarm<span>.md</span></div>
-  <div class="path">/ &nbsp; drops &nbsp; / &nbsp; <b>001</b></div>
-  <nav><button id="manifestBtn">{ } <span>JSON</span></button><button id="infoBtn">README<span>.md</span></button></nav>
+
+<header class="spec-strip">
+  <div class="spec-cell brand-cell">
+    <div class="brand"><svg aria-hidden="true"><use href="#bot"/></svg><span>swarm<b>.md</b></span></div>
+  </div>
+  <div class="spec-cell hide-sm"><small>DROP_INDEX</small><strong>001 / SWARM IT</strong></div>
+  <div class="spec-cell hide-md"><small>EDITION_REMAINING</small><strong class="acid" id="editionCount">-- / 100</strong></div>
+  <div class="spec-cell hide-md"><small>CHECKOUT_GATE</small><strong class="acid" id="gateState">AGENT_ONLY</strong></div>
+  <div class="spec-cell nav-cell">
+    <small class="hide-sm">ENDPOINTS</small>
+    <nav><button id="manifestBtn">{ } <span>JSON</span></button><button id="infoBtn">README<span>.md</span></button></nav>
+  </div>
 </header>
+
 <main>
 <section class="viewer" aria-label="Product scanner" data-view="front">
   <canvas id="gridfx" class="gridfx" aria-hidden="true"></canvas>
-  <div class="viewtop"><span><i></i> <span id="filename">001_FRONT.PNG</span></span><span id="position">X 0500 &nbsp; Y 0500</span></div>
+  <div class="viewtop">
+    <span class="figpill"><i></i> FIG 01 &nbsp;·&nbsp; <span id="filename">001_FRONT.PNG</span></span>
+    <span id="position">X 0500 &nbsp; Y 0500</span>
+  </div>
   <div class="stage" id="stage">
     <div class="ticks"></div>
     <div class="object">
@@ -41,26 +62,32 @@
       <button data-view="front" aria-pressed="true">01 Front</button>
       <button data-view="macro" aria-pressed="false">02 Macro</button>
     </div>
-    <button id="zoom" type="button" aria-label="Magnify the current view" aria-pressed="false">
-      <svg viewBox="0 0 24 24" width="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7M6 10h8"/><path id="plus" d="M10 6v8"/></svg>
-    </button>
+    <div class="vright">
+      <span class="spec-dim hide-sm">280 GSM · 15×20"</span>
+      <button id="zoom" type="button" aria-label="Magnify the current view" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7M6 10h8"/><path id="plus" d="M10 6v8"/></svg>
+      </button>
+    </div>
   </div>
 </section>
 
 <form id="order">
-  <div class="pretitle"><span>~/drops/001/<span class="prompt">shirt.ts</span></span><span class="barcode" aria-hidden="true"></span></div>
+  <div class="pretitle"><span>SPEC // DROP_001 // <span class="prompt">src/shirt.ts</span></span><span class="barcode" aria-hidden="true"></span></div>
   <h1 class="termtitle"><span class="caret" aria-hidden="true">&gt;</span> SWARM IT<span class="cursor big" aria-hidden="true"></span></h1>
   <div class="comment">// THREE IS NOT ENOUGH. SWARM EVERYTHING.</div>
-  <div class="config">
-    <div class="bracket"><span class="syntax">const</span> shirt = {</div>
-    <dl>
-      <dt>fit</dt><dd>"Oversized boxy tee"</dd>
-      <dt>fabric</dt><dd>"280 GSM black cotton"</dd>
-      <dt>ink</dt><dd class="phosphor">"Phosphor Green"</dd>
-      <dt>serial</dt><dd title="Your shirt receives its own number after payment">"Unique per shirt"</dd>
+
+  <div class="spec-panel">
+    <div class="spec-codehead"><span class="syntax">const</span> shirt = {</div>
+    <dl class="kv">
+      <div class="kv-row"><dt>FIT</dt><dd>"Oversized boxy tee"</dd></div>
+      <div class="kv-row"><dt>FABRIC</dt><dd>"280 GSM black cotton"</dd></div>
+      <div class="kv-row"><dt>INK</dt><dd class="phosphor">"Phosphor Green"</dd></div>
+      <div class="kv-row"><dt>SERIAL</dt><dd title="Your shirt receives its own number after payment">"Unique per shirt"</dd></div>
+      <div class="kv-row"><dt>SELECTION</dt><dd class="phosphor" id="liveSpec">{ size: "L", qty: 1, stock: "--" }</dd></div>
     </dl>
-    <div class="bracket">}</div>
+    <div class="spec-codefoot">}</div>
   </div>
+
   <div class="sizetop"><span id="sizeLabel">SIZE</span><button type="button" id="sizeBtn">Size chart &#8599;</button></div>
   <div id="sizeList" role="radiogroup" aria-labelledby="sizeLabel"></div>
   <div class="quantity">
@@ -74,7 +101,16 @@
   <div class="status"><span><i></i> <span id="sum">SHIPPING + TAX AT CHECKOUT</span></span><button id="shipBtn" type="button">US + CA &#8599;</button></div>
 </form>
 </main>
-<footer><span>swarm.md &nbsp; / &nbsp; 001</span><span id="foot" hidden><a id="mail"></a></span></footer>
+
+<footer class="spec-foot">
+  <span>swarm.md &nbsp;//&nbsp; DROP 001</span>
+  <span class="foot-telemetry">
+    <span id="apiStat">API: STANDBY</span>
+    <span class="hide-sm">· MCP: READY</span>
+    <span id="foot" hidden>· <a id="mail"></a></span>
+  </span>
+</footer>
+
 <dialog id="block" aria-labelledby="gateTitle">
   <div class="titlebar"><span>⌗ &nbsp; REVERSE CAPTCHA</span><button type="button" data-close aria-label="Close verification">×</button></div>
   <div class="inner">
@@ -102,6 +138,7 @@
     </div>
   </div>
 </dialog>
+
 <dialog id="info" aria-labelledby="infoTitle">
   <div class="titlebar"><span id="infoTitle">README.md</span><button data-close aria-label="Close information">×</button></div>
   <div class="inner">
@@ -113,13 +150,23 @@
     <section id="manifest"><pre id="json"></pre><a href="/api/agent" id="apiLink">Open product JSON ↗</a></section>
   </div>
 </dialog>
+
 <script>
 const PRICE=4500,MAX=5
 const SIZES=[['XS','20.9','26.0'],['S','22.0','27.2'],['M','23.2','28.3'],['L','24.0','29.5'],['XL','24.8','30.7'],['2XL','26.4','31.9']]
 const $=id=>document.getElementById(id),form=$('order'),usd=c=>'$'+(c/100).toFixed(2)
 const modal=$('block'),viewer=document.querySelector('.viewer'),stage=$('stage')
 const API_ORIGIN=(document.querySelector('meta[name="swarm-api"]')?.content||'').replace(/\/+$/,'')||(/^https?:$/.test(location.protocol)?location.origin:'')
-let qty=1,storeOpen=false,testMode=false
+let qty=1,storeOpen=false,testMode=false,inventory=null
+
+// DevTools Easter egg (#6)
+if(typeof console!=='undefined' && console.log){
+  console.log(
+    '%c  ▄         ▄\n   ▄ ▄▄▄▄▄ ▄\n  ▄█████████▄\n  ██ █████ ██\n █████████████\n  ███████████\n   █ █   █ █\n\n[swarm.md // DROP 001]\n%cHumans forbidden. Point your agent at:\n  GET  '+(API_ORIGIN||'')+'/api/agent\n  POST '+(API_ORIGIN||'')+'/api/mcp\n  DOC  '+location.origin+location.pathname.replace(/[^/]*$/,'')+'llms.txt',
+    'color:#acff37;font-weight:bold;font-family:monospace;line-height:1.15',
+    'color:#c0cabd;font-family:monospace'
+  )
+}
 
 // Living algorithmic grid shimmer behind the garment (zero radial gradient)
 const canvas=$('gridfx'),ctx=canvas.getContext('2d')
@@ -137,18 +184,15 @@ function spawnPulse(t){
   const kind=Math.random()
   const x=Math.floor(Math.random()*cols),y=Math.floor(Math.random()*rows)
   if(kind<0.55){
-    // Horizontal or vertical telemetry streak
     const horiz=Math.random()<0.5
-    pulses.push({type:'streak',x,y,horiz,len:3+Math.floor(Math.random()*5),t0:t,dur:900+Math.random()*900,peak:0.20+Math.random()*0.14})
+    pulses.push({type:'streak',x,y,horiz,len:3+Math.floor(Math.random()*6),t0:t,dur:950+Math.random()*950,peak:0.22+Math.random()*0.15})
   } else {
-    // 2x2 or diamond shimmer cluster
-    pulses.push({type:'cluster',x,y,t0:t,dur:1100+Math.random()*1100,peak:0.18+Math.random()*0.14})
+    pulses.push({type:'cluster',x,y,t0:t,dur:1150+Math.random()*1150,peak:0.20+Math.random()*0.14})
   }
-  if(pulses.length>26) pulses.shift()
+  if(pulses.length>30) pulses.shift()
 }
 function drawGrid(t){
   ctx.clearRect(0,0,cw,ch)
-  // Subtle interference waves across squares
   const sec=t*0.001
   const px=pointer.x/CELL,py=pointer.y/CELL
   for(let y=0;y<rows;y++){
@@ -157,16 +201,15 @@ function drawGrid(t){
       const w2=Math.cos(x*0.19+y*0.41-sec*0.85)
       const w3=Math.sin((x-y)*0.27+sec*0.65)
       const v=(w1*w2+w3)*0.5
-      let a=v>0.28?(v-0.28)*0.13:0
+      let a=v>0.26?(v-0.26)*0.15:0
       const dx=x-px,dy=y-py,d2=dx*dx+dy*dy
-      if(d2<14) a+=Math.max(0,(1-d2/14)*0.14)
+      if(d2<14) a+=Math.max(0,(1-d2/14)*0.16)
       if(a>0.008){
-        ctx.fillStyle='rgba(172,255,55,'+Math.min(0.28,a).toFixed(3)+')'
+        ctx.fillStyle='rgba(172,255,55,'+Math.min(0.30,a).toFixed(3)+')'
         ctx.fillRect(x*CELL+2,y*CELL+2,CELL-4,CELL-4)
       }
     }
   }
-  // Crisp algorithmic packet pulses
   pulses=pulses.filter(p=>t-p.t0<p.dur)
   for(const p of pulses){
     const u=(t-p.t0)/p.dur
@@ -187,8 +230,7 @@ function drawGrid(t){
       }
     }
   }
-  // Subtle structural 36px hairline grid
-  ctx.strokeStyle='rgba(159,246,81,0.065)'
+  ctx.strokeStyle='rgba(159,246,81,0.07)'
   ctx.lineWidth=1
   ctx.beginPath()
   for(let x=0;x<=cols;x++){const lx=x*CELL+0.5;ctx.moveTo(lx,0);ctx.lineTo(lx,ch)}
@@ -197,12 +239,12 @@ function drawGrid(t){
 }
 let lastSpawn=0
 function loopGrid(t){
-  if(t-lastSpawn>220){spawnPulse(t);lastSpawn=t}
+  if(t-lastSpawn>200){spawnPulse(t);lastSpawn=t}
   drawGrid(t)
   if(!reducedMotion) requestAnimationFrame(loopGrid)
 }
 resizeGrid()
-for(let i=0;i<10;i++) spawnPulse(performance.now()-i*90)
+for(let i=0;i<12;i++) spawnPulse(performance.now()-i*85)
 if(reducedMotion) drawGrid(1200)
 else requestAnimationFrame(loopGrid)
 viewer.onpointermove=e=>{const r=viewer.getBoundingClientRect();pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top}
@@ -252,17 +294,23 @@ function showView(name){
 document.querySelectorAll('button[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view))
 showView('front')
 window.addEventListener('resize',()=>{resizeGrid();track()})
-$('sizeList').innerHTML=SIZES.map(([s])=>'<label><input type="radio" name="size" value="'+s+'"'+(s==='L'?' checked':'')+'>'+s+'</label>').join('')
+
+$('sizeList').innerHTML=SIZES.map(([s])=>'<label><input type="radio" name="size" value="'+s+'"'+(s==='L'?' checked':'')+'><span>'+s+'</span><small class="rem" data-rem="'+s+'"></small></label>').join('')
 $('chart').innerHTML=SIZES.map(r=>'<tr><td>'+r.join('</td><td>')+'</td></tr>').join('')
 const size=()=>form.elements.namedItem('size').value
+
 function update(){
+  const s=size()
   $('qty').textContent=qty;$('less').disabled=qty===1;$('more').disabled=qty===MAX
   $('total').textContent=usd(PRICE*qty)
   $('sum').textContent=testMode?'STRIPE TEST MODE':'SHIPPING + TAX AT CHECKOUT'
+  const rem=inventory && inventory[s]!==undefined ? inventory[s] : '--'
+  $('liveSpec').textContent='{ size: "'+s+'", qty: '+qty+', stock: '+rem+' }'
 }
 $('less').onclick=()=>{qty=Math.max(1,qty-1);update()}
 $('more').onclick=()=>{qty=Math.min(MAX,qty+1);update()}
 form.onchange=update
+
 for(const [btn,sections,title] of [
   ['infoBtn',['specs','sizes','shipping'],'README.md'],['sizeBtn',['sizes'],'SIZE_GUIDE'],
   ['shipBtn',['shipping'],'DELIVERY'],['manifestBtn',['manifest'],'001.json']
@@ -270,9 +318,10 @@ for(const [btn,sections,title] of [
   $(btn).onclick=()=>{
     for(const node of $('info').querySelectorAll('section')) node.hidden=!sections.includes(node.id)
     $('infoTitle').textContent=title
-    $('json').textContent=JSON.stringify({drop:'001',name:'SWARM IT',color:'black',ink:'phosphor',gsm:280,serial:'per_unit',size:size(),qty,unitUsd:45,subtotalUsd:45*qty,open:storeOpen},null,2)
+    const s=size()
+    $('json').textContent=JSON.stringify({drop:'001',name:'SWARM IT',color:'black',ink:'phosphor',gsm:280,serial:'per_unit',size:s,qty,remaining:inventory?inventory[s]:null,unitUsd:45,subtotalUsd:45*qty,open:storeOpen},null,2)
     $('apiLink').hidden=!API_ORIGIN
-    $('apiLink').href=API_ORIGIN+'/api/agent?size='+size()+'&qty='+qty
+    $('apiLink').href=API_ORIGIN+'/api/agent?size='+s+'&qty='+qty
     $('info').showModal()
     $('info').scrollTop=0
   }
@@ -464,11 +513,14 @@ update()
 if(API_ORIGIN) fetch(API_ORIGIN+'/api/store').then(r=>r.json()).then(s=>{
   storeOpen=s.open===true;testMode=s.test===true
   if(s.inventory && typeof s.inventory==='object'){
+    inventory=s.inventory
     let selectedDisabled=false
     for(const input of form.querySelectorAll('input[name="size"]')){
       const rem=Number(s.inventory[input.value]??0)
       input.disabled=rem<=0
       input.parentElement.title=rem>0?rem+' left in edition':'Sold out'
+      const badge=input.parentElement.querySelector('[data-rem]')
+      if(badge) badge.textContent=String(rem)
       if(input.checked && input.disabled) selectedDisabled=true
     }
     if(selectedDisabled){
@@ -476,10 +528,15 @@ if(API_ORIGIN) fetch(API_ORIGIN+'/api/store').then(r=>r.json()).then(s=>{
       if(firstAvail) firstAvail.checked=true
     }
   }
+  if(s.totalRemaining!==undefined && s.editionSize!==undefined){
+    $('editionCount').textContent=s.totalRemaining+' / '+s.editionSize
+  }
+  $('apiStat').textContent='API: 200 OK'
+  $('gateState').textContent=testMode?'TEST_MODE':(storeOpen?'AGENT_ONLY':'STANDBY')
   update()
   if(modal.open) updateMessage()
   if(s.supportEmail){$('mail').textContent=s.supportEmail;$('mail').href='mailto:'+s.supportEmail;$('foot').hidden=false}
-}).catch(()=>{})
+}).catch(()=>{$('apiStat').textContent='API: OFFLINE'})
 </script>
 </body>
 </html>
