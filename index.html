@@ -64,7 +64,7 @@
       <button data-view="macro" aria-pressed="false">02 Macro</button>
     </div>
     <div class="vright">
-      <span class="spec-dim hide-sm">280 GSM · 15×20"</span>
+      <span class="spec-dim hide-sm">203 GSM · 13.6×17.6"</span>
       <span class="spec-dim zoom-hint">HOLD TO ZOOM</span>
       <button id="zoom" class="zoom-btn" type="button" aria-label="Magnify the current view" aria-pressed="false">
         <svg viewBox="0 0 24 24" width="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7M6 10h8"/><path id="plus" d="M10 6v8"/></svg>
@@ -81,8 +81,8 @@
   <div class="spec-panel">
     <div class="spec-codehead"><span class="syntax">const</span> shirt = {</div>
     <dl class="kv">
-      <div class="kv-row"><dt>FIT</dt><dd>"Oversized boxy tee"</dd></div>
-      <div class="kv-row"><dt>FABRIC</dt><dd>"280 GSM black cotton"</dd></div>
+      <div class="kv-row"><dt>FIT</dt><dd>"Classic heavyweight tee"</dd></div>
+      <div class="kv-row"><dt>FABRIC</dt><dd>"6 oz (203 GSM) black cotton"</dd></div>
       <div class="kv-row"><dt>INK</dt><dd class="phosphor">"Phosphor Green"</dd></div>
       <div class="kv-row"><dt>SERIAL</dt><dd title="Your shirt receives its own number after payment">"Unique per shirt"</dd></div>
       <div class="kv-row"><dt>SELECTION</dt><dd class="phosphor" id="liveSpec">{ size: "L", qty: 1, stock: "--" }</dd></div>
@@ -145,7 +145,7 @@
   <div class="titlebar"><span id="infoTitle">README.md</span><button data-close aria-label="Close information">×</button></div>
   <div class="inner">
     <section id="specs"><h2>Drop 001</h2>
-      <p>280 GSM, 100% combed cotton. Boxy fit, dropped shoulders. Each numbered shirt has a code portrait on a 15 × 20 inch print canvas.</p>
+      <p>6 oz (203 GSM), 100% cotton (Gildan G2000). Classic heavyweight fit. Each numbered shirt has a code portrait on a 13.6 × 17.6 inch front print canvas.</p>
       <p>The print is typeset from <code>src/shirt.ts</code>. Switch to Macro to read it.</p></section>
     <section id="sizes"><h2>Size chart</h2><table><thead><tr><th>Size</th><th>Width</th><th>Length</th></tr></thead><tbody id="chart"></tbody></table><p>Inches, laid flat. Width is measured pit to pit. Allow up to one inch of variation.</p></section>
     <section id="shipping"><h2>Shipping &amp; returns</h2><p>US and Canada. Review shipping and tax on Stripe before paying.</p><p>All sales are final on numbered editions. Check the size chart before ordering; contact support for order issues.</p></section>
@@ -155,7 +155,7 @@
 
 <script>
 const PRICE=4500,MAX=5
-const SIZES=[['XS','20.9','26.0'],['S','22.0','27.2'],['M','23.2','28.3'],['L','24.0','29.5'],['XL','24.8','30.7'],['2XL','26.4','31.9']]
+const SIZES=[['S','18.0','28.0'],['M','20.0','29.0'],['L','22.0','30.0'],['XL','24.0','31.0'],['2XL','26.0','32.0'],['3XL','28.0','33.0']]
 const $=id=>document.getElementById(id),form=$('order'),usd=c=>'$'+(c/100).toFixed(2)
 const modal=$('block'),viewer=document.querySelector('.viewer'),stage=$('stage')
 const API_ORIGIN=(document.querySelector('meta[name="swarm-api"]')?.content||'').replace(/\/+$/,'')||(/^https?:$/.test(location.protocol)?location.origin:'')
@@ -465,7 +465,7 @@ for(const [btn,sections,title] of [
     for(const node of $('info').querySelectorAll('section')) node.hidden=!sections.includes(node.id)
     $('infoTitle').textContent=title
     const s=size()
-    $('json').textContent=JSON.stringify({drop:'001',name:'SWARM IT',color:'black',ink:'phosphor',gsm:280,serial:'per_unit',size:s,qty,remaining:inventory?inventory[s]:null,unitUsd:45,subtotalUsd:45*qty,open:storeOpen},null,2)
+    $('json').textContent=JSON.stringify({drop:'001',name:'SWARM IT',blank:'Gildan G2000',color:'black',ink:'phosphor',gsm:203,serial:'per_unit',size:s,qty,remaining:inventory?inventory[s]:null,unitUsd:45,subtotalUsd:45*qty,open:storeOpen},null,2)
     $('apiLink').hidden=!API_ORIGIN
     $('apiLink').href=API_ORIGIN+'/api/agent?size='+s+'&qty='+qty
     $('info').showModal()
